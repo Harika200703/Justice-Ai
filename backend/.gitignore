@@ -1,7 +1,69 @@
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Private keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Python environments
 .venv/
+venv/
+env/
+
+# Python caches
 __pycache__/
 *.py[cod]
-justice_ai.db
-uploads/*
-!uploads/.gitkeep
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Confidential documents and evidence
+uploads/
+backend/uploads/
+private_uploads/
+backups/
+
+# Node.js dependencies
+node_modules/
+
+# Hardhat generated files
+blockchain/artifacts/
+blockchain/cache/
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Testing
+.coverage
+htmlcov/
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db

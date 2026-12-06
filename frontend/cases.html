@@ -1,292 +1,1319 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f5f0">
-  <meta name="description" content="Manage and organise your legal cases in Justice AI.">
-  <title>My Cases | Justice AI</title>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>My Cases | Justice AI</title>
 
-  <link rel="stylesheet" href="cases.css">
-  <script src="config.js"></script>
-  <script src="cases.js" defer></script>
+    <link rel="stylesheet" href="cases.css">
+
+    <script src="config.js"></script>
+    <script src="cases.js" defer></script>
+
+    <style>
+
+        /* =====================================
+           PREMIUM SIDEBAR DESIGN
+        ===================================== */
+
+        .sidebar.register-sidebar {
+            width: 250px;
+            flex: 0 0 250px;
+            height: 100vh;
+            height: 100dvh;
+            padding: 22px 16px 15px;
+            background: #ffffff;
+            border-right: 1px solid #e8e3d9;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #ded8ce transparent;
+        }
+
+        .register-sidebar .brand {
+            padding: 4px 5px 20px;
+            border-bottom: 1px solid #eeeae3;
+        }
+
+        .register-sidebar .sidebar-label {
+            margin: 23px 12px 10px;
+            color: #939ba7;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.7px;
+        }
+
+        .register-sidebar .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .register-sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 44px;
+            padding: 11px 13px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            color: #647184;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .register-sidebar .nav-link:hover {
+            background: #f7f5f0;
+            color: #172b43;
+            transform: translateX(2px);
+        }
+
+        .register-sidebar .nav-link.active {
+            color: #ffffff;
+            background: #172b43;
+            border-color: #172b43;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(23, 43, 67, 0.12);
+        }
+
+        .sidebar-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            color: #85909e;
+        }
+
+        .register-sidebar .nav-link.active .sidebar-icon {
+            color: #e0bf83;
+        }
+
+        .nav-arrow {
+            width: 13px;
+            height: 13px;
+            margin-left: auto;
+            fill: none;
+            stroke: #e0bf83;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .register-sidebar .sidebar-spacer {
+            flex: 1;
+            min-height: 20px;
+        }
+
+        /* =====================================
+           NEW LEGAL INTELLIGENCE CARD
+        ===================================== */
+
+        .legal-intelligence-card {
+            position: relative;
+            flex-shrink: 0;
+            margin: 12px 2px 0;
+            padding: 17px 15px;
+            overflow: hidden;
+            border: 1px solid #29415b;
+            border-radius: 13px;
+            background: linear-gradient(
+                145deg,
+                #203850,
+                #102238
+            );
+        }
+
+        .legal-artwork {
+            display: block;
+            width: 100%;
+            height: 100px;
+            margin: 0 auto 10px;
+        }
+
+        .legal-card-kicker {
+            margin: 0 0 8px;
+            color: #d4b77e;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .legal-intelligence-card h3 {
+            margin: 0 0 10px;
+            color: #ffffff;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .legal-intelligence-card p:not(.legal-card-kicker) {
+            margin: 0;
+            color: #bec9d5;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .legal-card-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 13px;
+            border-top: 1px solid #ffffff20;
+            color: #e0bf83;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .legal-card-link:hover {
+            color: #ffffff;
+        }
+
+        .legal-card-link svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* =====================================
+           SIDEBAR FOOTER
+        ===================================== */
+
+        .register-sidebar .sidebar-bottom {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            padding: 13px 7px 2px;
+            border-top: 1px solid #eeeae3;
+            color: #8992a0;
+            font-size: 10px;
+        }
+
+        .register-sidebar .sidebar-bottom svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: #ad8747;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* COMPACT DESIGN FOR SMALLER SCREENS */
+
+        @media (min-width: 761px) and (max-height: 850px) {
+
+            .register-sidebar .brand {
+                padding-bottom: 12px;
+            }
+
+            .register-sidebar .sidebar-label {
+                margin-top: 15px;
+            }
+
+            .register-sidebar .nav-link {
+                min-height: 38px;
+                padding: 8px 12px;
+            }
+
+            .register-sidebar .sidebar-spacer {
+                min-height: 10px;
+            }
+
+            .legal-artwork {
+                height: 72px;
+                margin-bottom: 5px;
+            }
+
+            .legal-intelligence-card {
+                padding: 13px;
+            }
+
+            .legal-intelligence-card h3 {
+                font-size: 17px;
+            }
+        }
+
+        @media (max-width: 1100px) and (min-width: 761px) {
+
+            .sidebar.register-sidebar {
+                width: 220px;
+                flex-basis: 220px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+        }
+
+        @media (max-width: 760px) {
+
+            .sidebar.register-sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 15px;
+                border-right: 0;
+                border-bottom: 1px solid #e8e3d9;
+            }
+
+            .register-sidebar .sidebar-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                gap: 6px;
+                margin-top: 12px;
+            }
+
+            .register-sidebar .nav-link {
+                flex-shrink: 0;
+                white-space: nowrap;
+                border-color: #e8e3d9;
+            }
+
+            .register-sidebar .sidebar-label,
+            .register-sidebar .sidebar-spacer,
+            .register-sidebar .sidebar-bottom,
+            .legal-intelligence-card {
+                display: none;
+            }
+
+            .register-sidebar .brand {
+                border-bottom: 0;
+                padding-bottom: 0;
+            }
+        }
+
+    </style>
 </head>
+
 <body>
-  <div class="app-shell">
 
-    <aside class="sidebar">
-      <a class="brand" href="overview.html" aria-label="Justice AI overview">
-        <span class="brand-logo">
-          <img
-            src="assets/justice-ai-logo.png"
-            alt="Justice AI logo"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
-          >
-          <span class="brand-fallback" aria-hidden="true">J</span>
-        </span>
+<div class="app-shell">
 
-        <span class="brand-copy">
-          JUSTICE<span>AI</span>
-          <small>LEGAL INTELLIGENCE</small>
-        </span>
-      </a>
+    <!-- =====================================
+         REDESIGNED SIDEBAR
+    ====================================== -->
 
-      <p class="sidebar-label">YOUR WORKSPACE</p>
+    <aside class="sidebar register-sidebar">
 
-      <nav class="sidebar-nav" aria-label="Workspace navigation">
-        <a class="nav-link" href="overview.html">
-          <span class="nav-icon">⌂</span>
-          <span>Overview</span>
+        <a class="brand" href="overview.html">
+
+            <span class="brand-logo">
+
+                <img src="assets/justice-ai-logo.png"
+                     alt="Justice AI"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+
+                <span class="brand-fallback">J</span>
+
+            </span>
+
+            <span class="brand-copy">
+                JUSTICE<span>AI</span>
+                <small>LEGAL INTELLIGENCE</small>
+            </span>
+
         </a>
 
-        <a class="nav-link" href="dashboard.html">
-          <span class="nav-icon">＋</span>
-          <span>New analysis</span>
-        </a>
+        <p class="sidebar-label">WORKSPACE</p>
 
-        <a class="nav-link" href="history.html">
-          <span class="nav-icon">▤</span>
-          <span>Document history</span>
-        </a>
+        <nav class="sidebar-nav"
+             aria-label="Workspace navigation">
 
-        <a class="nav-link active" href="cases.html" aria-current="page">
-          <span class="nav-icon">▣</span>
-          <span>My Cases</span>
-          <span class="active-indicator"></span>
-        </a>
+            <!-- OVERVIEW -->
 
-        <a class="nav-link" href="chat.html">
-          <span class="nav-icon">✧</span>
-          <span>Legal assistant</span>
-        </a>
+            <a class="nav-link" href="overview.html">
 
-        <a class="nav-link" href="sources.html">
-          <span class="nav-icon">⚖</span>
-          <span>Legal sources</span>
-        </a>
+                <svg class="sidebar-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
 
-        <a class="nav-link" href="settings.html">
-          <span class="nav-icon">⚙</span>
-          <span>Settings</span>
-        </a>
-      </nav>
+                    <rect x="3" y="3" width="7"
+                          height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7"
+                          height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7"
+                          height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7"
+                          height="7" rx="1.5"/>
 
-      <div class="sidebar-spacer"></div>
+                </svg>
 
-      <div class="sidebar-note">
-        <span class="note-symbol">§</span>
-        <h3>Clarity through context.</h3>
-        <p>Keep your legal matters organised in one private workspace.</p>
-        <a href="sources.html">Explore official sources ↗</a>
-      </div>
+                <span>Overview</span>
 
-      <div class="sidebar-bottom">
-        <span class="status-dot"></span>
-        <span>Private case workspace</span>
-      </div>
+            </a>
+
+            <!-- NEW ANALYSIS -->
+
+            <a class="nav-link"
+               href="dashboard.html">
+
+                <svg class="sidebar-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <path d="M14 2v6h6"/>
+                    <path d="M12 12v6M9 15h6"/>
+
+                </svg>
+
+                <span>New analysis</span>
+
+            </a>
+
+            <!-- DOCUMENT HISTORY -->
+
+            <a class="nav-link" href="history.html">
+
+                <svg class="sidebar-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <rect x="7" y="3"
+                          width="13" height="16" rx="2"/>
+                    <path d="M4 7v13a1 1 0 0 0 1 1h11"/>
+                    <path d="M10 8h7M10 12h7M10 16h4"/>
+
+                </svg>
+
+                <span>Document history</span>
+
+            </a>
+
+            <!-- MY CASES -->
+
+            <a class="nav-link active"
+               href="cases.html"
+               aria-current="page">
+
+                <svg class="sidebar-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <path d="M3 11h18"/>
+                    <path d="M9 15h6"/>
+
+                </svg>
+
+                <span>My Cases</span>
+
+                <svg class="nav-arrow"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="m9 18 6-6-6-6"/>
+
+                </svg>
+
+            </a>
+
+            <!-- LEGAL ASSISTANT -->
+
+            <a class="nav-link" href="chat.html">
+
+                <svg class="sidebar-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M20 11.5a8 8 0 0 1-8 8H4l2.5-4A8 8 0 1 1 20 11.5z"/>
+                    <path d="M9 10h6M9 14h4"/>
+
+                </svg>
+
+                <span>Legal assistant</span>
+
+            </a>
+
+        </nav>
+
+        <p class="sidebar-label">RESOURCES</p>
+
+        <nav class="sidebar-nav"
+             aria-label="Resources navigation">
+
+            <!-- LEGAL SOURCES -->
+
+            <a class="nav-link" href="sources.html">
+
+                <svg class="sidebar-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M12 3v18M5 6h14M8 21h8"/>
+                    <path d="m5 6-3 8h6L5 6z"/>
+                    <path d="m19 6-3 8h6l-3-8z"/>
+
+                </svg>
+
+                <span>Legal sources</span>
+
+            </a>
+
+            <!-- SETTINGS -->
+
+            <a class="nav-link" href="settings.html">
+
+                <svg class="sidebar-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                    <path d="m5 5 2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>
+
+                    <circle cx="12" cy="12" r="8"/>
+
+                </svg>
+
+                <span>Settings</span>
+
+            </a>
+
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <!-- =================================
+             PREMIUM LEGAL ARTWORK CARD
+        ================================== -->
+
+        <section class="legal-intelligence-card">
+
+            <!-- CUSTOM SHIELD AND JUSTICE SCALES -->
+
+            <svg class="legal-artwork"
+                 viewBox="0 0 200 110"
+                 xmlns="http://www.w3.org/2000/svg"
+                 aria-hidden="true">
+
+                <defs>
+
+                    <linearGradient id="shieldGold"
+                                    x1="0" y1="0"
+                                    x2="1" y2="1">
+
+                        <stop offset="0%"
+                              stop-color="#f4dfb0"/>
+
+                        <stop offset="100%"
+                              stop-color="#b38b49"/>
+
+                    </linearGradient>
+
+                    <radialGradient id="shieldGlow">
+
+                        <stop offset="0%"
+                              stop-color="#d6b574"
+                              stop-opacity=".2"/>
+
+                        <stop offset="100%"
+                              stop-color="#d6b574"
+                              stop-opacity="0"/>
+
+                    </radialGradient>
+
+                </defs>
+
+                <!-- BACKGROUND GLOW -->
+
+                <circle cx="100" cy="55" r="54"
+                        fill="url(#shieldGlow)"/>
+
+                <circle cx="100" cy="55" r="49"
+                        fill="none"
+                        stroke="#d6b574"
+                        stroke-opacity=".28"
+                        stroke-dasharray="2 5"/>
+
+                <circle cx="100" cy="55" r="40"
+                        fill="none"
+                        stroke="#d6b574"
+                        stroke-opacity=".15"/>
+
+                <!-- SHIELD OUTLINE -->
+
+                <path d="M100 12
+                         L132 24
+                         V51
+                         C132 75 115 89 100 98
+                         C85 89 68 75 68 51
+                         V24 Z"
+                      fill="#263e57"
+                      stroke="url(#shieldGold)"
+                      stroke-width="2"/>
+
+                <path d="M100 20
+                         L125 29
+                         V51
+                         C125 69 113 83 100 90
+                         C87 83 75 69 75 51
+                         V29 Z"
+                      fill="none"
+                      stroke="#d6b574"
+                      stroke-opacity=".35"/>
+
+                <!-- JUSTICE SCALES -->
+
+                <g fill="none"
+                   stroke="url(#shieldGold)"
+                   stroke-width="2"
+                   stroke-linecap="round"
+                   stroke-linejoin="round">
+
+                    <path d="M100 34v40"/>
+
+                    <path d="M82 42h36"/>
+
+                    <path d="M89 77h22"/>
+
+                    <path d="M94 73h12"/>
+
+                    <path d="m82 42-9 18h18z"/>
+
+                    <path d="m118 42-9 18h18z"/>
+
+                    <path d="M73 60q9 12 18 0"
+                          fill="#d6b574"/>
+
+                    <path d="M109 60q9 12 18 0"
+                          fill="#d6b574"/>
+
+                    <circle cx="100" cy="34"
+                            r="3"
+                            fill="#d6b574"/>
+
+                </g>
+
+                <!-- DECORATIVE SPARKLES -->
+
+                <g stroke="#d6b574"
+                   stroke-width="1.2"
+                   stroke-linecap="round">
+
+                    <path d="M42 32h12M48 26v12"/>
+
+                    <path d="M146 76h12M152 70v12"/>
+
+                    <path d="M146 22h6M149 19v6"/>
+
+                    <path d="M49 82h6M52 79v6"/>
+
+                </g>
+
+                <g fill="#d6b574" opacity=".5">
+
+                    <circle cx="38" cy="65" r="2"/>
+
+                    <circle cx="163" cy="48" r="2"/>
+
+                    <circle cx="65" cy="8" r="1.5"/>
+
+                    <circle cx="137" cy="100" r="1.5"/>
+
+                </g>
+
+            </svg>
+
+            <p class="legal-card-kicker">
+                INTELLIGENT LEGAL WORKSPACE
+            </p>
+
+            <h3>
+                Justice meets<br>
+                intelligence.
+            </h3>
+
+            <p>
+                Legal clarity. Evidence integrity.
+                Informed decisions.
+            </p>
+
+            <a class="legal-card-link"
+               href="sources.html">
+
+                Explore legal sources
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M7 17 17 7M7 7h10v10"/>
+
+                </svg>
+
+            </a>
+
+        </section>
+
+        <!-- SIDEBAR FOOTER -->
+
+        <div class="sidebar-bottom">
+
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+
+                <rect x="5" y="10"
+                      width="14" height="11" rx="2"/>
+
+                <path d="M8 10V6a4 4 0 0 1 8 0v4"/>
+
+                <path d="M12 14v3"/>
+
+            </svg>
+
+            Personal legal workspace
+
+        </div>
+
     </aside>
 
+    <!-- =====================================
+         EXISTING MY CASES MAIN AREA
+    ====================================== -->
+
     <main class="main-area">
-      <header class="topbar">
-        <div class="breadcrumb">
-          WORKSPACE <span>/</span> CASE MANAGEMENT
-        </div>
 
-        <div class="topbar-actions">
-          <span class="workspace-indicator">
-            <span class="status-dot"></span>
-            Personal workspace
-          </span>
+        <header class="topbar">
 
-          <a class="back-link" href="overview.html">← Overview</a>
-        </div>
-      </header>
-
-      <div class="page-content">
-
-        <section class="page-heading">
-          <div>
-            <p class="eyebrow">YOUR LEGAL WORKSPACE</p>
-            <h1>My <span>Cases</span><span class="heading-period">.</span></h1>
-            <p class="page-subtitle">
-              A clear record of the legal matters you are managing.
-              Create a case, keep notes and track its progress.
-            </p>
-          </div>
-
-          <a class="primary-button heading-button" href="#createCaseSection">
-            <span>＋</span> Register a case
-          </a>
-        </section>
-
-        <section class="summary-grid" aria-label="Case statistics">
-          <article class="summary-card summary-primary">
-            <div class="summary-top">
-              <span class="summary-label">ALL CASES</span>
-              <span class="summary-icon">▣</span>
+            <div class="breadcrumb">
+                WORKSPACE <span>/</span> CASE MANAGEMENT
             </div>
-            <strong class="summary-number" id="totalCases">—</strong>
-            <span class="summary-caption">Cases in your account</span>
-          </article>
 
-          <article class="summary-card">
-            <div class="summary-top">
-              <span class="summary-label">OPEN</span>
-              <span class="summary-icon icon-open">○</span>
+            <div class="topbar-actions">
+
+                <span class="workspace-indicator">
+
+                    <span class="status-dot"></span>
+
+                    Personal workspace
+
+                </span>
+
+                <a class="back-link"
+                   href="overview.html">
+
+                    &larr; Overview
+
+                </a>
+
             </div>
-            <strong class="summary-number" id="openCases">—</strong>
-            <span class="summary-caption">Awaiting progress</span>
-          </article>
 
-          <article class="summary-card">
-            <div class="summary-top">
-              <span class="summary-label">IN PROGRESS</span>
-              <span class="summary-icon icon-progress">↗</span>
-            </div>
-            <strong class="summary-number" id="inProgressCases">—</strong>
-            <span class="summary-caption">Currently being handled</span>
-          </article>
+        </header>
 
-          <article class="summary-card">
-            <div class="summary-top">
-              <span class="summary-label">CLOSED</span>
-              <span class="summary-icon icon-closed">✓</span>
-            </div>
-            <strong class="summary-number" id="closedCases">—</strong>
-            <span class="summary-caption">Marked as completed</span>
-          </article>
-        </section>
+        <div class="page-content">
 
-        <section class="panel create-panel" id="createCaseSection">
-          <div class="panel-heading">
-            <div class="panel-heading-main">
-              <span class="section-number">01</span>
-              <div>
-                <p class="eyebrow">CASE REGISTER</p>
-                <h2>Register a new case</h2>
-                <p class="section-description">
-                  Add the basic details so you can find and manage this matter later.
+            <section class="page-heading">
+
+                <div>
+
+                    <p class="eyebrow">
+                        YOUR LEGAL WORKSPACE
+                    </p>
+
+                    <h1>My <span>Cases.</span></h1>
+
+                    <p class="page-subtitle">
+                        Manage legal matters, documents,
+                        AI analysis and evidence in one
+                        organised workspace.
+                    </p>
+
+                </div>
+
+                <a class="primary-button"
+                   href="#createCaseSection">
+
+                    + Register a case
+
+                </a>
+
+            </section>
+
+            <!-- CASE STATISTICS -->
+
+            <section class="summary-grid">
+
+                <article class="summary-card summary-primary">
+
+                    <div class="summary-top">
+
+                        <span class="summary-label">
+                            ALL CASES
+                        </span>
+
+                        <span class="summary-icon">▣</span>
+
+                    </div>
+
+                    <strong class="summary-number"
+                            id="totalCases">—</strong>
+
+                    <span class="summary-caption">
+                        Total registered matters
+                    </span>
+
+                </article>
+
+                <article class="summary-card">
+
+                    <div class="summary-top">
+
+                        <span class="summary-label">
+                            OPEN
+                        </span>
+
+                        <span class="summary-icon icon-open">
+                            ○
+                        </span>
+
+                    </div>
+
+                    <strong class="summary-number"
+                            id="openCases">—</strong>
+
+                    <span class="summary-caption">
+                        Open legal matters
+                    </span>
+
+                </article>
+
+                <article class="summary-card">
+
+                    <div class="summary-top">
+
+                        <span class="summary-label">
+                            IN PROGRESS
+                        </span>
+
+                        <span class="summary-icon icon-progress">
+                            ↗
+                        </span>
+
+                    </div>
+
+                    <strong class="summary-number"
+                            id="inProgressCases">—</strong>
+
+                    <span class="summary-caption">
+                        Active and pending matters
+                    </span>
+
+                </article>
+
+                <article class="summary-card">
+
+                    <div class="summary-top">
+
+                        <span class="summary-label">
+                            CLOSED
+                        </span>
+
+                        <span class="summary-icon icon-closed">
+                            ✓
+                        </span>
+
+                    </div>
+
+                    <strong class="summary-number"
+                            id="closedCases">—</strong>
+
+                    <span class="summary-caption">
+                        Closed and disposed matters
+                    </span>
+
+                </article>
+
+            </section>
+
+            <!-- CASE REGISTRATION -->
+
+            <section class="panel"
+                     id="createCaseSection">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <p class="eyebrow">
+                            CASE REGISTRATION
+                        </p>
+
+                        <h2>Register a new case</h2>
+
+                        <p class="section-description">
+                            Create a dedicated workspace
+                            for your legal matter.
+                        </p>
+
+                    </div>
+
+                    <span class="section-number">01</span>
+
+                </div>
+
+                <form id="caseForm">
+
+                    <div class="form-grid">
+
+                        <div class="field field-wide">
+
+                            <label for="caseTitle">
+                                Case title *
+                            </label>
+
+                            <input id="caseTitle"
+                                   name="title"
+                                   type="text"
+                                   maxlength="200"
+                                   placeholder="e.g. Property ownership dispute"
+                                   required>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="caseType">
+                                Case type
+                            </label>
+
+                            <select id="caseType"
+                                    name="case_type">
+
+                                <option>General</option>
+                                <option>Civil</option>
+                                <option>Criminal</option>
+                                <option>Property</option>
+                                <option>Family</option>
+                                <option>Contract</option>
+                                <option>Consumer</option>
+                                <option>Employment</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="priority">
+                                Priority
+                            </label>
+
+                            <select id="priority"
+                                    name="priority">
+
+                                <option>Low</option>
+                                <option selected>Medium</option>
+                                <option>High</option>
+                                <option>Urgent</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="status">
+                                Case status
+                            </label>
+
+                            <select id="status"
+                                    name="status">
+
+                                <option>Open</option>
+                                <option>In Progress</option>
+                                <option>Pending</option>
+                                <option>Under Hearing</option>
+                                <option>Disposed</option>
+                                <option>Closed</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="jurisdiction">
+                                Jurisdiction
+                            </label>
+
+                            <input id="jurisdiction"
+                                   name="jurisdiction"
+                                   maxlength="100"
+                                   placeholder="e.g. Telangana">
+
+                        </div>
+
+                        <div class="field field-wide">
+
+                            <label for="description">
+                                Case description
+                            </label>
+
+                            <textarea id="description"
+                                      name="description"
+                                      rows="4"
+                                      maxlength="10000"
+                                      placeholder="Describe the legal matter..."></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ADDITIONAL CASE DETAILS -->
+
+                    <details class="advanced">
+
+                        <summary>
+                            Additional case details
+                        </summary>
+
+                        <div class="form-section-title">
+                            Court information
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="field">
+
+                                <label for="court_name">
+                                    Court name
+                                </label>
+
+                                <input id="court_name"
+                                       name="court_name"
+                                       maxlength="200">
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="court_location">
+                                    Court location
+                                </label>
+
+                                <input id="court_location"
+                                       name="court_location"
+                                       maxlength="200">
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="official_case_number">
+                                    Official case number
+                                </label>
+
+                                <input id="official_case_number"
+                                       name="official_case_number"
+                                       maxlength="100">
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="cnr_number">
+                                    CNR number
+                                </label>
+
+                                <input id="cnr_number"
+                                       name="cnr_number"
+                                       maxlength="50">
+
+                            </div>
+
+                            <div class="field field-wide">
+
+                                <label for="judge_name">
+                                    Judge name
+                                </label>
+
+                                <input id="judge_name"
+                                       name="judge_name"
+                                       maxlength="200">
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-section-title">
+                            Parties involved
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="field">
+
+                                <label for="complainant_name">
+                                    Complainant / Petitioner
+                                </label>
+
+                                <input id="complainant_name"
+                                       name="complainant_name"
+                                       maxlength="200">
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="respondent_name">
+                                    Respondent / Defendant
+                                </label>
+
+                                <input id="respondent_name"
+                                       name="respondent_name"
+                                       maxlength="200">
+
+                            </div>
+
+                            <div class="field field-wide">
+
+                                <label for="other_parties">
+                                    Other parties
+                                </label>
+
+                                <textarea id="other_parties"
+                                          name="other_parties"
+                                          maxlength="10000"
+                                          rows="3"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-section-title">
+                            Legal representatives
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="field">
+
+                                <label for="advocate_name">
+                                    Advocate name
+                                </label>
+
+                                <input id="advocate_name"
+                                       name="advocate_name"
+                                       maxlength="200">
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="advocate_contact">
+                                    Advocate contact
+                                </label>
+
+                                <input id="advocate_contact"
+                                       name="advocate_contact"
+                                       maxlength="200">
+
+                            </div>
+
+                            <div class="field field-wide">
+
+                                <label for="assigned_officer">
+                                    Assigned officer
+                                </label>
+
+                                <input id="assigned_officer"
+                                       name="assigned_officer"
+                                       maxlength="200">
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-section-title">
+                            Important dates
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="field">
+
+                                <label for="filing_date">
+                                    Filing date
+                                </label>
+
+                                <input id="filing_date"
+                                       name="filing_date"
+                                       type="date">
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="next_hearing_date">
+                                    Next hearing date
+                                </label>
+
+                                <input id="next_hearing_date"
+                                       name="next_hearing_date"
+                                       type="date">
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="deadline_date">
+                                    Important deadline
+                                </label>
+
+                                <input id="deadline_date"
+                                       name="deadline_date"
+                                       type="date">
+
+                            </div>
+
+                        </div>
+
+                    </details>
+
+                    <div class="form-footer">
+
+                        <p id="formStatus"
+                           class="form-status"
+                           role="status"
+                           aria-live="polite"></p>
+
+                        <button id="createCaseButton"
+                                class="primary-button"
+                                type="submit">
+
+                            + Create case
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- REGISTERED CASES -->
+
+            <section class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <p class="eyebrow">
+                            YOUR RECORDS
+                        </p>
+
+                        <h2>Registered cases</h2>
+
+                        <p class="section-description">
+                            Open a case to access
+                            its individual workspace.
+                        </p>
+
+                    </div>
+
+                    <button class="secondary-button"
+                            id="refreshCases"
+                            type="button">
+
+                        ↻ Refresh
+
+                    </button>
+
+                </div>
+
+                <div class="records-toolbar">
+
+                    <div class="search-box">
+
+                        <span>⌕</span>
+
+                        <input id="caseSearch"
+                               type="search"
+                               aria-label="Search cases"
+                               placeholder="Search title, case ID, court...">
+
+                    </div>
+
+                    <select id="statusFilter"
+                            aria-label="Filter by status">
+
+                        <option value="All">All statuses</option>
+                        <option>Open</option>
+                        <option>In Progress</option>
+                        <option>Pending</option>
+                        <option>Under Hearing</option>
+                        <option>Disposed</option>
+                        <option>Closed</option>
+
+                    </select>
+
+                    <select id="priorityFilter"
+                            aria-label="Filter by priority">
+
+                        <option value="All">All priorities</option>
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                        <option>Urgent</option>
+
+                    </select>
+
+                </div>
+
+                <div class="records-meta">
+
+                    <span id="resultsCount">
+                        Your case register
+                    </span>
+
+                    <span>Personal records</span>
+
+                </div>
+
+                <p id="listStatus"
+                   class="list-status"
+                   role="status"
+                   aria-live="polite">
+
+                    Loading cases...
+
                 </p>
-              </div>
-            </div>
 
-            <span class="heading-decoration">＋</span>
-          </div>
+                <div id="caseList"
+                     class="case-list"></div>
 
-          <form id="caseForm">
-            <div class="form-grid">
-              <div class="field field-wide">
-                <label for="caseTitle">Case title <span>*</span></label>
-                <input
-                  id="caseTitle"
-                  name="title"
-                  type="text"
-                  maxlength="200"
-                  placeholder="e.g. Property ownership dispute"
-                  autocomplete="off"
-                  required
-                >
-              </div>
+            </section>
 
-              <div class="field">
-                <label for="caseType">Case type</label>
-                <select id="caseType" name="case_type">
-                  <option value="General">General</option>
-                  <option value="Civil">Civil</option>
-                  <option value="Criminal">Criminal</option>
-                  <option value="Property">Property</option>
-                  <option value="Family">Family</option>
-                  <option value="Contract">Contract</option>
-                  <option value="Consumer">Consumer</option>
-                  <option value="Employment">Employment</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
+            <footer class="page-footer">
 
-              <div class="field field-wide">
-                <label for="caseDescription">Description and notes</label>
-                <textarea
-                  id="caseDescription"
-                  name="description"
-                  rows="4"
-                  maxlength="10000"
-                  placeholder="Briefly describe the matter, important details or notes you want to remember..."
-                ></textarea>
-                <span class="field-hint">Optional · Maximum 10,000 characters</span>
-              </div>
-            </div>
+                <span>JUSTICE AI · CASE MANAGEMENT</span>
 
-            <div class="form-footer">
-              <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
+                <span>
+                    General legal information, not legal advice.
+                </span>
 
-              <button id="createCaseButton" class="primary-button" type="submit">
-                <span>＋</span> Create case
-              </button>
-            </div>
-          </form>
-        </section>
+            </footer>
 
-        <section class="panel records-panel">
-          <div class="records-heading">
-            <div>
-              <p class="eyebrow">YOUR RECORDS</p>
-              <h2>Registered cases</h2>
-              <p class="section-description">
-                View your matters and update their status as they progress.
-              </p>
-            </div>
+        </div>
 
-            <button id="refreshCases" class="secondary-button" type="button">
-              <span class="refresh-icon">↻</span> Refresh
-            </button>
-          </div>
-
-          <div class="records-toolbar">
-            <div class="search-box">
-              <span aria-hidden="true">⌕</span>
-              <input
-                id="caseSearch"
-                type="search"
-                placeholder="Search cases by title or ID..."
-                aria-label="Search cases"
-              >
-            </div>
-
-            <label class="filter-control">
-              <span class="sr-only">Filter cases by status</span>
-              <select id="statusFilter">
-                <option value="All">All statuses</option>
-                <option value="Open">Open</option>
-                <option value="In Progress">In progress</option>
-                <option value="Closed">Closed</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="records-meta">
-            <span id="resultsCount">Your case register</span>
-            <span class="private-label"><span>●</span> Private records</span>
-          </div>
-
-          <p id="listStatus" class="list-status" role="status" aria-live="polite">
-            Loading your cases…
-          </p>
-
-          <div id="caseList" class="case-list"></div>
-        </section>
-
-        <footer class="page-footer">
-          <span>JUSTICE AI <span class="footer-divider">·</span> CASE MANAGEMENT</span>
-          <span>Informational legal research, not legal advice.</span>
-        </footer>
-
-      </div>
     </main>
-  </div>
+
+</div>
+
 </body>
 </html>
