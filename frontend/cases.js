@@ -1,487 +1,666 @@
 
 (() => {
-  "use strict";
+    "use strict";
 
-  const API_BASE_URL = (
-    window.JUSTICE_AI_CONFIG?.API_BASE_URL ||
-    window.API_BASE_URL ||
-    "http://127.0.0.1:8000"
-  ).replace(/\/+$/, "");
+    const API_BASE_URL =
+        window.JUSTICE_AI_CONFIG.API_BASE_URL.replace(/\/+$/, "");
 
-  const $ = (id) => document.getElementById(id);
+    const $ = id => document.getElementById(id);
 
-  const form = $("caseForm");
-  const titleInput = $("caseTitle");
-  const typeInput = $("caseType");
-  const descriptionInput = $("caseDescription");
-  const createButton = $("createCaseButton");
-  const totalElement = $("totalCases");
-  const openElement = $("openCases");
-  const progressElement = $("inProgressCases");
-  const closedElement = $("closedCases");
-  const caseList = $("caseList");
-  const listStatus = $("listStatus");
-  const formStatus = $("formStatus");
-  const refreshButton = $("refreshCases");
-  const searchInput = $("caseSearch");
-  const statusFilter = $("statusFilter");
-  const resultsCount = $("resultsCount");
+    const form = $("caseForm");
+    const caseList = $("caseList");
+    const formStatus = $("formStatus");
+    const listStatus = $("listStatus");
+    const createButton = $("createCaseButton");
+    const refreshButton = $("refreshCases");
 
-  let busy = false;
-  let casesCache = [];
-  let loading = false;
+    let casesCache = [];
+    let loading = false;
 
-  function getToken() {
-    return (
-      sessionStorage.getItem("justice_ai_token") ||
-      localStorage.getItem("justice_ai_token") ||
-      ""
-    );
-  }
+    // AUTHENTICATION
 
-  async function apiRequest(path, options = {}) {
-    const token = getToken();
-
-    if (!token) {
-      window.location.replace("login.html");
-      throw new Error("Please log in again.");
-    }
-
-    const headers = {
-      Authorization: `Bearer ${token}`,
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...(options.headers || {})
-    };
-
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      headers
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (response.status === 401) {
-      sessionStorage.removeItem("justice_ai_token");
-      localStorage.removeItem("justice_ai_token");
-      window.location.replace("login.html");
-
-      throw new Error("Your session expired. Please log in again.");
-    }
-
-    if (!response.ok) {
-      let message = `Request failed (${response.status}).`;
-
-      if (typeof data.detail === "string") {
-        message = data.detail;
-      } else if (Array.isArray(data.detail)) {
-        message = data.detail
-          .map(item => item.msg || "Invalid input")
-          .join(". ");
-      } else if (typeof data.message === "string") {
-        message = data.message;
-      }
-
-      throw new Error(message);
-    }
-
-    return data;
-  }
-
-  function createElement(tag, className, text) {
-    const element = document.createElement(tag);
-
-    if (className) {
-      element.className = className;
-    }
-
-    if (text !== undefined) {
-      element.textContent = String(text);
-    }
-
-    return element;
-  }
-
-  function formatDate(value) {
-    if (!value) return "Date unavailable";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-      return "Date unavailable";
-    }
-
-    return date.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric"
-    });
-  }
-
-  function getCaseId(item) {
-    return item.case_id ||
-      `CASE-${String(item.id).padStart(6, "0")}`;
-  }
-
-  function getStatusClass(status) {
-    if (status === "Closed") return "closed";
-    if (status === "In Progress") return "in-progress";
-    return "";
-  }
-
-  function updateSummary(cases) {
-    totalElement.textContent = String(cases.length);
-
-    openElement.textContent = String(
-      cases.filter(item => item.status === "Open").length
-    );
-
-    progressElement.textContent = String(
-      cases.filter(item => item.status === "In Progress").length
-    );
-
-    closedElement.textContent = String(
-      cases.filter(item => item.status === "Closed").length
-    );
-  }
-
-  function getFilteredCases() {
-    const query = searchInput.value.trim().toLowerCase();
-    const selectedStatus = statusFilter.value;
-
-    return casesCache.filter(item => {
-      const searchableText = [
-        getCaseId(item),
-        item.title,
-        item.case_type,
-        item.description,
-        item.status
-      ].join(" ").toLowerCase();
-
-      const matchesSearch = !query || searchableText.includes(query);
-      const matchesStatus =
-        selectedStatus === "All" || item.status === selectedStatus;
-
-      return matchesSearch && matchesStatus;
-    });
-  }
-
-  function renderCases(cases) {
-    caseList.replaceChildren();
-
-    const filteredCases = getFilteredCases();
-
-    resultsCount.textContent =
-      `Showing ${filteredCases.length} of ${cases.length} case` +
-      `${cases.length === 1 ? "" : "s"}`;
-
-    if (filteredCases.length === 0) {
-      const empty = createElement("div", "empty-state");
-      const icon = createElement("div", "empty-state-icon", "▣");
-      const heading = createElement(
-        "h3",
-        "",
-        cases.length === 0
-          ? "Your case register starts here"
-          : "No matching cases"
-      );
-
-      const description = createElement(
-        "p",
-        "",
-        cases.length === 0
-          ? "Create your first case to keep its details and progress organised in one place."
-          : "Try another search term or change the status filter."
-      );
-
-      empty.append(icon, heading, description);
-
-      if (cases.length === 0) {
-        const createLink = createElement(
-          "a",
-          "primary-button",
-          "＋ Register your first case"
+    function getToken() {
+        return (
+            sessionStorage.getItem("justice_ai_token") ||
+            localStorage.getItem("justice_ai_token") ||
+            ""
         );
-
-        createLink.href = "#createCaseSection";
-        empty.appendChild(createLink);
-      } else {
-        const clearButton = createElement(
-          "button",
-          "secondary-button",
-          "Clear search and filters"
-        );
-
-        clearButton.type = "button";
-        clearButton.addEventListener("click", () => {
-          searchInput.value = "";
-          statusFilter.value = "All";
-          renderCases(casesCache);
-        });
-
-        empty.appendChild(clearButton);
-      }
-
-      caseList.appendChild(empty);
-      return;
     }
 
-    for (const item of filteredCases) {
-      const card = createElement("article", "case-card");
-      const top = createElement("div", "case-card-top");
-      const info = createElement("div", "case-card-info");
+    async function apiRequest(path, options = {}) {
 
-      const caseId = createElement(
-        "div",
-        "case-id",
-        getCaseId(item)
-      );
+        const token = getToken();
 
-      const title = createElement(
-        "h3",
-        "case-title",
-        item.title || "Untitled case"
-      );
-
-      const meta = createElement("div", "case-meta");
-
-      meta.appendChild(
-        createElement(
-          "span",
-          "case-type-badge",
-          item.case_type || "General"
-        )
-      );
-
-      meta.appendChild(
-        createElement(
-          "span",
-          `status-badge ${getStatusClass(item.status)}`,
-          item.status || "Open"
-        )
-      );
-
-      meta.appendChild(
-        createElement(
-          "span",
-          "case-created",
-          `Created ${formatDate(item.created_at)}`
-        )
-      );
-
-      info.append(caseId, title, meta);
-      top.appendChild(info);
-      card.appendChild(top);
-
-      if (item.description) {
-        card.appendChild(
-          createElement(
-            "p",
-            "case-description",
-            item.description
-          )
-        );
-      }
-
-      const actions = createElement("div", "case-actions");
-
-      const statusButton = createElement(
-        "button",
-        "secondary-button",
-        "↻ Update status"
-      );
-
-      statusButton.type = "button";
-      statusButton.addEventListener("click", () => changeStatus(item));
-
-      const deleteButton = createElement(
-        "button",
-        "delete-button",
-        "Delete case"
-      );
-
-      deleteButton.type = "button";
-      deleteButton.addEventListener("click", () => deleteCase(item));
-
-      actions.append(statusButton, deleteButton);
-      card.appendChild(actions);
-      caseList.appendChild(card);
-    }
-  }
-
-  async function loadCases() {
-    if (loading) return;
-
-    loading = true;
-    listStatus.textContent = "Loading your cases…";
-    listStatus.classList.remove("error-text");
-    refreshButton.disabled = true;
-
-    try {
-      const data = await apiRequest("/api/cases");
-
-      // Support either a direct array or an object containing cases.
-      let cases;
-
-      if (Array.isArray(data)) {
-        cases = data;
-      } else if (Array.isArray(data.cases)) {
-        cases = data.cases;
-      } else if (Array.isArray(data.items)) {
-        cases = data.items;
-      } else {
-        throw new Error(
-          "The server response did not contain a case list."
-        );
-      }
-
-      casesCache = cases;
-      updateSummary(cases);
-      renderCases(cases);
-
-      listStatus.textContent =
-        `${cases.length} case${cases.length === 1 ? "" : "s"} loaded.`;
-    } catch (error) {
-      listStatus.textContent =
-        `Could not load cases: ${error.message}`;
-
-      listStatus.classList.add("error-text");
-    } finally {
-      loading = false;
-      refreshButton.disabled = false;
-    }
-  }
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (busy) return;
-
-    const title = titleInput.value.trim();
-
-    formStatus.classList.remove("error", "success");
-
-    if (!title) {
-      formStatus.textContent = "Please enter a case title.";
-      formStatus.classList.add("error");
-      titleInput.focus();
-      return;
-    }
-
-    busy = true;
-    createButton.disabled = true;
-    formStatus.textContent = "Creating your case…";
-
-    try {
-      const created = await apiRequest("/api/cases", {
-        method: "POST",
-        body: JSON.stringify({
-          title,
-          case_type: typeInput.value,
-          description: descriptionInput.value.trim()
-        })
-      });
-
-      form.reset();
-
-      formStatus.textContent =
-        `Case created successfully: ${getCaseId(created)}.`;
-
-      formStatus.classList.add("success");
-
-      searchInput.value = "";
-      statusFilter.value = "All";
-
-      await loadCases();
-    } catch (error) {
-      formStatus.textContent =
-        `Could not create case: ${error.message}`;
-
-      formStatus.classList.add("error");
-    } finally {
-      busy = false;
-      createButton.disabled = false;
-    }
-  });
-
-  async function changeStatus(item) {
-    const statuses = ["Open", "In Progress", "Closed"];
-    const currentIndex = statuses.indexOf(item.status);
-    const nextStatus = statuses[
-      (currentIndex + 1) % statuses.length
-    ];
-
-    const confirmed = window.confirm(
-      `Change ${getCaseId(item)}'s status from ` +
-      `"${item.status || "Open"}" to "${nextStatus}"?`
-    );
-
-    if (!confirmed) return;
-
-    listStatus.classList.remove("error-text");
-    listStatus.textContent = `Updating ${getCaseId(item)}…`;
-
-    try {
-      await apiRequest(
-        `/api/cases/${encodeURIComponent(item.id)}`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({ status: nextStatus })
+        if (!token) {
+            window.location.replace("login.html");
+            throw new Error("Please log in again.");
         }
-      );
 
-      listStatus.textContent =
-        `${getCaseId(item)} updated to ${nextStatus}.`;
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            ...(options.headers || {})
+        };
 
-      await loadCases();
-    } catch (error) {
-      listStatus.textContent =
-        `Could not update case: ${error.message}`;
+        if (options.body) {
+            headers["Content-Type"] = "application/json";
+        }
 
-      listStatus.classList.add("error-text");
+        const response = await fetch(
+            `${API_BASE_URL}${path}`,
+            {
+                ...options,
+                headers
+            }
+        );
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401) {
+
+            sessionStorage.removeItem("justice_ai_token");
+            localStorage.removeItem("justice_ai_token");
+
+            window.location.replace("login.html");
+
+            throw new Error("Your session has expired.");
+        }
+
+        if (!response.ok) {
+
+            let message = `Request failed (${response.status}).`;
+
+            if (typeof data.detail === "string") {
+                message = data.detail;
+            }
+
+            else if (Array.isArray(data.detail)) {
+                message = data.detail
+                    .map(item => item.msg || "Invalid input")
+                    .join(". ");
+            }
+
+            throw new Error(message);
+        }
+
+        return data;
     }
-  }
 
-  async function deleteCase(item) {
-    const confirmed = window.confirm(
-      `Permanently delete ${getCaseId(item)} — ` +
-      `"${item.title}"?\n\nThis action cannot be undone.`
-    );
+    // ELEMENT HELPERS
 
-    if (!confirmed) return;
+    function element(tag, className = "", text = "") {
 
-    listStatus.classList.remove("error-text");
-    listStatus.textContent = `Deleting ${getCaseId(item)}…`;
+        const item = document.createElement(tag);
 
-    try {
-      await apiRequest(
-        `/api/cases/${encodeURIComponent(item.id)}`,
-        { method: "DELETE" }
-      );
+        item.className = className;
+        item.textContent = text;
 
-      listStatus.textContent = `${getCaseId(item)} deleted.`;
-
-      await loadCases();
-    } catch (error) {
-      listStatus.textContent =
-        `Could not delete case: ${error.message}`;
-
-      listStatus.classList.add("error-text");
+        return item;
     }
-  }
 
-  searchInput.addEventListener("input", () => {
-    renderCases(casesCache);
-  });
+    function formatDate(value) {
 
-  statusFilter.addEventListener("change", () => {
-    renderCases(casesCache);
-  });
+        if (!value) return "Not specified";
 
-  refreshButton.addEventListener("click", loadCases);
+        const date = new Date(value);
 
-  if (getToken()) {
-    loadCases();
-  } else {
-    window.location.replace("login.html");
-  }
+        if (Number.isNaN(date.getTime())) {
+            return "Not specified";
+        }
+
+        return date.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            ...(value.length === 10 ? { timeZone: "UTC" } : {})
+        });
+    }
+
+    function displayCaseId(item) {
+        return item.case_id ||
+            `CASE-${String(item.id).padStart(6, "0")}`;
+    }
+
+    function showStatus(target, message, type = "") {
+
+        target.textContent = message;
+
+        target.classList.remove(
+            "error",
+            "success",
+            "error-text",
+            "success-text"
+        );
+
+        if (type === "error") {
+            target.classList.add("error-text");
+        }
+
+        if (type === "success") {
+            target.classList.add("success-text");
+        }
+    }
+
+    function statusClass(status) {
+
+        if (["Closed", "Disposed"].includes(status)) {
+            return "closed";
+        }
+
+        if (["In Progress", "Under Hearing", "Pending"].includes(status)) {
+            return "in-progress";
+        }
+
+        return "";
+    }
+
+    // CASE STATISTICS
+
+    function updateSummary() {
+
+        $("totalCases").textContent = casesCache.length;
+
+        $("openCases").textContent = casesCache.filter(
+            item => item.status === "Open"
+        ).length;
+
+        $("inProgressCases").textContent = casesCache.filter(
+            item => [
+                "In Progress",
+                "Under Hearing",
+                "Pending"
+            ].includes(item.status)
+        ).length;
+
+        $("closedCases").textContent = casesCache.filter(
+            item => ["Closed", "Disposed"].includes(item.status)
+        ).length;
+    }
+
+    // SEARCH AND FILTER
+
+    function getFilteredCases() {
+
+        const search = $("caseSearch").value.trim().toLowerCase();
+
+        const status = $("statusFilter").value;
+
+        const priority = $("priorityFilter").value;
+
+        return casesCache.filter(item => {
+
+            const searchableText = [
+                displayCaseId(item),
+                item.title,
+                item.case_type,
+                item.description,
+                item.court_name,
+                item.official_case_number,
+                item.cnr_number,
+                item.complainant_name,
+                item.respondent_name
+            ].join(" ").toLowerCase();
+
+            return (
+                (!search || searchableText.includes(search)) &&
+                (status === "All" || item.status === status) &&
+                (priority === "All" ||
+                    (item.priority || "Medium") === priority)
+            );
+        });
+    }
+
+    // RENDER CASE CARDS
+
+    function renderCases() {
+
+        caseList.replaceChildren();
+
+        const filteredCases = getFilteredCases();
+
+        $("resultsCount").textContent =
+            `Showing ${filteredCases.length} of ${casesCache.length} cases`;
+
+        if (!filteredCases.length) {
+
+            const empty = element("div", "empty-state");
+
+            empty.append(
+                element(
+                    "h3",
+                    "",
+                    casesCache.length
+                        ? "No matching cases"
+                        : "Your case workspace starts here"
+                ),
+
+                element(
+                    "p",
+                    "",
+                    casesCache.length
+                        ? "Try a different search or filter."
+                        : "Register your first legal case."
+                )
+            );
+
+            caseList.appendChild(empty);
+
+            return;
+        }
+
+        for (const item of filteredCases) {
+
+            const card = element("article", "case-card");
+
+            const top = element("div", "case-card-top");
+
+            const heading = element("div");
+
+            heading.append(
+                element("div", "case-id", displayCaseId(item)),
+
+                element(
+                    "h3",
+                    "case-title",
+                    item.title || "Untitled case"
+                )
+            );
+
+            const priority = item.priority || "Medium";
+
+            top.append(
+                heading,
+
+                element(
+                    "span",
+                    `priority-badge ${priority.toLowerCase()}`,
+                    `${priority} priority`
+                )
+            );
+
+            card.appendChild(top);
+
+            const meta = element("div", "case-meta");
+
+            meta.append(
+                element(
+                    "span",
+                    "case-type-badge",
+                    item.case_type || "General"
+                ),
+
+                element(
+                    "span",
+                    `status-badge ${statusClass(item.status)}`,
+                    item.status || "Open"
+                ),
+
+                element(
+                    "span",
+                    "case-type-badge",
+                    item.jurisdiction || "India"
+                )
+            );
+
+            card.appendChild(meta);
+
+            if (item.description) {
+
+                card.appendChild(
+                    element(
+                        "p",
+                        "case-description",
+                        item.description
+                    )
+                );
+            }
+
+            card.append(
+                element(
+                    "p",
+                    "case-details-line",
+                    `Court: ${item.court_name || "Not specified"}`
+                ),
+
+                element(
+                    "p",
+                    "case-details-line",
+                    `Next hearing: ${formatDate(item.next_hearing_date)}`
+                )
+            );
+
+            const statistics = item.statistics || {};
+
+            const counts = element("div", "case-counts");
+
+            counts.append(
+                element(
+                    "span",
+                    "",
+                    `Documents: ${statistics.documents ?? 0}`
+                ),
+
+                element(
+                    "span",
+                    "",
+                    `Evidence: ${statistics.evidence ?? 0}`
+                ),
+
+                element(
+                    "span",
+                    "",
+                    `AI chats: ${statistics.conversations ?? 0}`
+                ),
+
+                element(
+                    "span",
+                    "",
+                    `Tasks: ${statistics.pending_tasks ?? 0}`
+                )
+            );
+
+            card.appendChild(counts);
+
+            const actions = element("div", "case-actions");
+
+            const openLink = element(
+                "a",
+                "primary-button",
+                "Open case →"
+            );
+
+            openLink.href =
+                `case-details.html?id=${encodeURIComponent(item.id)}`;
+
+            const closeButton = element(
+                "button",
+                "secondary-button",
+                ["Closed", "Disposed"].includes(item.status)
+                    ? "Reopen case"
+                    : "Close case"
+            );
+
+            closeButton.type = "button";
+
+            closeButton.addEventListener("click", () => {
+                changeStatus(item, closeButton);
+            });
+
+            const deleteButton = element(
+                "button",
+                "delete-button",
+                "Delete case"
+            );
+
+            deleteButton.type = "button";
+
+            deleteButton.addEventListener("click", () => {
+                deleteCase(item, deleteButton);
+            });
+
+            actions.append(
+                openLink,
+                closeButton,
+                deleteButton
+            );
+
+            card.appendChild(actions);
+
+            caseList.appendChild(card);
+        }
+    }
+
+    // LOAD CASES
+
+    async function loadCases() {
+
+        if (loading) return;
+
+        loading = true;
+        refreshButton.disabled = true;
+
+        showStatus(listStatus, "Loading your cases...");
+
+        try {
+
+            const data = await apiRequest("/api/cases");
+
+            if (Array.isArray(data)) {
+                casesCache = data;
+            }
+
+            else if (Array.isArray(data.cases)) {
+                casesCache = data.cases;
+            }
+
+            else {
+                throw new Error("Invalid case list response.");
+            }
+
+            updateSummary();
+            renderCases();
+
+            showStatus(
+                listStatus,
+                `${casesCache.length} cases loaded.`
+            );
+
+        }
+
+        catch (error) {
+
+            showStatus(
+                listStatus,
+                `Could not load cases: ${error.message}`,
+                "error"
+            );
+
+        }
+
+        finally {
+
+            loading = false;
+            refreshButton.disabled = false;
+
+        }
+    }
+
+    // CREATE CASE
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (createButton.disabled) return;
+
+        const payload = {};
+
+        for (const [key, value] of new FormData(form)) {
+
+            const cleaned = value.trim();
+
+            if (cleaned) {
+                payload[key] = cleaned;
+            }
+
+        }
+
+        if (!payload.title) {
+
+            showStatus(
+                formStatus,
+                "Please enter a case title.",
+                "error"
+            );
+
+            return;
+        }
+
+        createButton.disabled = true;
+
+        showStatus(formStatus, "Creating your case...");
+
+        try {
+
+            const created = await apiRequest(
+                "/api/cases",
+                {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                }
+            );
+
+            form.reset();
+
+            $("caseSearch").value = "";
+            $("statusFilter").value = "All";
+            $("priorityFilter").value = "All";
+
+            showStatus(
+                formStatus,
+                `Case created successfully: ${displayCaseId(created)}`,
+                "success"
+            );
+
+            await loadCases();
+
+        }
+
+        catch (error) {
+
+            showStatus(
+                formStatus,
+                error.message,
+                "error"
+            );
+
+        }
+
+        finally {
+
+            createButton.disabled = false;
+
+        }
+    });
+
+    // UPDATE CASE STATUS
+
+    async function changeStatus(item, button) {
+
+        const nextStatus =
+            ["Closed", "Disposed"].includes(item.status)
+                ? "Open"
+                : "Closed";
+
+        const confirmed = window.confirm(
+            `Change ${displayCaseId(item)} to "${nextStatus}"?`
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+
+        try {
+
+            await apiRequest(
+                `/api/cases/${item.id}`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({
+                        status: nextStatus
+                    })
+                }
+            );
+
+            await loadCases();
+
+            showStatus(
+                listStatus,
+                "Case status updated successfully.",
+                "success"
+            );
+
+        }
+
+        catch (error) {
+
+            showStatus(listStatus, error.message, "error");
+
+        }
+
+        finally {
+
+            button.disabled = false;
+
+        }
+    }
+
+    // DELETE CASE
+
+    async function deleteCase(item, button) {
+
+        const confirmed = window.confirm(
+            `Permanently delete "${item.title}"?\n\n` +
+            "Cases with associated records or history may be protected from deletion."
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+
+        try {
+
+            await apiRequest(
+                `/api/cases/${item.id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            await loadCases();
+
+            showStatus(
+                listStatus,
+                "Case deleted successfully.",
+                "success"
+            );
+
+        }
+
+        catch (error) {
+
+            showStatus(listStatus, error.message, "error");
+
+        }
+
+        finally {
+
+            button.disabled = false;
+
+        }
+    }
+
+    // EVENTS
+
+    $("caseSearch").addEventListener("input", renderCases);
+
+    $("statusFilter").addEventListener("change", renderCases);
+
+    $("priorityFilter").addEventListener("change", renderCases);
+
+    refreshButton.addEventListener("click", loadCases);
+
+    // INITIALISATION
+
+    if (getToken()) {
+
+        loadCases();
+
+    }
+
+    else {
+
+        window.location.replace("login.html");
+
+    }
+
 })();
